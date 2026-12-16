@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Akses – SERA</title>
+<link rel="stylesheet" href="qr.css"><!-- [SEC] CSS dipindah ke qr.css -->
+</head>
+<body>
+<div class="box">
+  <h1>Smart Energy Regulation &amp; Automation</h1>
+  <p>Scan QR untuk membuka aplikasi</p>
+  <div class="noprint">
+    <label for="u">Alamat (URL) aplikasi</label>
+    <input id="u" type="url" placeholder="https://...">
+    <div class="err" id="err"></div>
+  </div>
+  <canvas id="c" width="1" height="1"></canvas>
+  <div class="url" id="shown"></div>
+  <div class="noprint">
+    <button id="dl">Unduh PNG</button>
+    <button class="alt" id="print">Cetak</button><!-- [SEC] onclick inline dihapus -->
+  </div>
+</div>
+<script src="qr.js"></script>
+<script src="qr-page.js"></script><!-- [SEC] script dipindah ke qr-page.js -->
+</body>
+</html>
