@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#9b1111">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SERA">
+  <link rel="icon" href="logo-sera.png">
+  <link rel="apple-touch-icon" href="logo-sera.png">
+  <title>Smart Energy Regulation &amp; Automation</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========== HALAMAN LOGIN ========== -->
+<div class="login" id="login" hidden>
+  <div class="login-card">
+    <div class="login-logo"><img class="logo-img" src="logo-sera.png" alt="Logo SERA">SERA</div>
+    <form id="login-form" autocomplete="off">
+      <label for="username">Username</label>
+      <input id="username" placeholder="Masukkan Username Anda" autocomplete="username">
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Masukkan Password Anda" autocomplete="current-password">
+      <p class="login-error" id="login-error" role="alert"></p>
+      <button class="login-btn" type="submit">MASUK</button>
+    </form>
+  </div>
+  <footer class="login-foot">
+    <div>© 2026 Universitas Pendidikan Indonesia</div>
+      </footer>
+</div>
+
+<!-- ========== DASHBOARD ADMIN ========== -->
+
+<div class="app" id="app-admin" hidden>
+
+  <!-- ========== SIDEBAR (menu diisi oleh script.js → renderNav) ========== -->
+  <aside class="sidebar">
+    <div class="logo">
+      <button class="logo-btn" type="button" data-action="logo-view" aria-label="Lihat logo SERA"><img class="logo-img" src="logo-sera.png" alt="Logo SERA"></button>
+      <button class="logo-text" type="button" data-action="go" data-tab="rooms" aria-label="Kembali ke halaman Ruangan">SERA</button>
+    </div>
+    <nav class="nav-list" id="nav-main"></nav>
+    <nav id="nav-bottom"></nav>
+  </aside>
+  <div class="nav-scrim" data-action="nav-close" aria-hidden="true"></div>
+
+  <div class="main">
+
+    <!-- ========== HEADER ========== -->
+    <header class="topbar">
+      <button class="menu-btn" type="button" data-action="nav-toggle" aria-label="Buka menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <h1>Smart Energy Regulation &amp; Automation</h1>
+      <div class="user-info">
+        <button type="button" class="user-role" id="user-role" data-action="acc-open" aria-haspopup="dialog" title="Ubah username &amp; password">ADMIN</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ========== OVERVIEW (kartu ringkasan, tampil di semua halaman) ========== -->
+      <section class="ov-wrap" id="ov-wrap">
+        <button type="button" class="ov-bar" id="ov-bar" data-action="ov-collapse" aria-expanded="true" aria-controls="ov-body">
+          <span class="ov-bar-title">Overview</span>
+          <span class="ov-bar-hint" id="ov-bar-hint"></span>
+          <svg class="ov-bar-caret" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="ov-body" id="ov-body"><div class="ov-body-inner"><div id="kpi" class="overview"></div></div></div>
+      </section>
+
+      <!-- ========== PANEL UTAMA: isi berganti sesuai menu ========== -->
+      <div class="page-head"><h2 id="page-title"></h2><div class="dl-dd energy-dl" id="energy-dl" hidden>
+        <button class="btn small energy-dl-btn" type="button" data-action="edl-toggle" aria-haspopup="true">Unduh rekapitulasi energi <span class="ov-caret">▾</span></button>
+        <div class="dl-menu">
+          <div class="dl-pane-format">
+            <div class="dl-hint">1 · Pilih format file · kertas A4</div>
+            <button data-action="edl-format" data-format="csv">.csv <small>Data mentah</small></button>
+            <button data-action="edl-format" data-format="xlsx">.xlsx <small>Grafik &amp; tabel, A4</small></button>
+            <button data-action="edl-format" data-format="pdf">.pdf <small>Siap cetak, A4</small></button>
+          </div>
+          <div class="dl-pane-period" hidden>
+            <div class="dl-hint"><button class="dl-back" data-action="edl-back" aria-label="Kembali">‹ Ganti format</button> <b class="dl-format-label"></b></div>
+            <div class="dl-hint">2 · Pilih data</div>
+            <button data-action="edl-download" data-year="this">Tahun ini <small data-yr="0"></small></button>
+            <button data-action="edl-download" data-year="last">Tahun lalu <small data-yr="1"></small></button>
+          </div>
+        </div>
+      </div><span class="energy-date" id="energy-date" hidden></span></div>
+      <div class="panel">
+
+        <!-- Halaman 1: Ruangan -->
+        <section class="tab" id="tab-rooms">
+          <div class="filters">
+            <input type="search" id="search" placeholder="Cari ruangan…">
+            <select id="filter-type">
+              <option value="">Semua tipe</option>
+              <option>Kelas</option><option>Sidang</option><option>Perpustakaan</option><option>Rapat</option><option>Ballroom</option><option>Lainnya</option>
+            </select>
+            <select id="filter-floor"><option value="">Semua lantai</option></select>
+            <select id="filter-status">
+              <option value="">Semua status</option>
+              <option value="occupied">Occupied</option>
+              <option value="empty">Empty</option>
+              <option value="lost">N/A</option>
+              <option value="alert">Anomali/gangguan</option>
+              <option value="on">Perangkat menyala</option>
+            </select>
+          </div>
+          <div class="room-list" id="room-grid"></div>
+        </section>
+
+        <!-- Halaman 2: Notifikasi -->
+        <section class="tab" id="tab-notif"><div id="notif-list"></div></section>
+
+        <!-- Halaman: Riwayat dan Rekap (Staf/Admin) -->
+        <section class="tab" id="tab-recap">
+          <div class="recap-box">
+            <div>
+              <h3>Rekapitulasi monitoring</h3>
+              <p class="legend" id="recap-info"></p>
+            </div>
+            <div class="recap-actions">
+            <div class="dl-dd" id="dl-dd" data-recap>
+              <button class="btn dl-btn" data-action="dl-toggle" aria-haspopup="true">Unduh rekapitulasi monitoring <span class="ov-caret">▾</span></button>
+              <div class="dl-menu">
+                <div class="dl-pane-format">
+                  <div class="dl-hint">1 · Pilih format file · kertas A4</div>
+                  <button data-action="dl-format" data-format="csv">.csv <small>Data mentah</small></button>
+                  <button data-action="dl-format" data-format="xlsx">.xlsx <small>Tabel, kertas A4</small></button>
+                  <button data-action="dl-format" data-format="pdf">.pdf <small>Siap cetak, A4</small></button>
+                </div>
+                <div class="dl-pane-period" hidden>
+                  <div class="dl-hint"><button class="dl-back" data-action="dl-back" aria-label="Kembali">‹ Ganti format</button> <b class="dl-format-label"></b></div>
+                  <div class="dl-hint">2 · Pilih rentang waktu</div>
+                  <button data-action="download" data-period="d1">1 hari <small data-gran></small></button>
+                  <button data-action="download" data-period="d3">3 hari <small data-gran></small></button>
+                  <button data-action="download" data-period="d5">5 hari <small data-gran></small></button>
+                  <button data-action="download" data-period="d7">7 hari <small data-gran></small></button>
+                  <button data-action="download" data-period="m1">1 bulan <small data-gran></small></button>
+                  <button data-action="download" data-period="m3">3 bulan <small data-gran></small></button>
+                  <button data-action="download" data-period="m6">6 bulan <small data-gran></small></button>
+                  <button data-action="download" data-period="y1">1 tahun <small data-gran></small></button>
+                  <button data-action="download" data-period="ly">Tahun lalu <small data-gran></small></button>
+                </div>
+              </div>
+            </div>
+            </div>
+          </div>
+
+          <div class="group-head">
+            <h3 class="group-title">Riwayat <span class="live-badge"><i></i> Realtime</span></h3>
+          </div>
+          <div class="filters">
+            <select id="recap-room"><option value="">Semua ruangan</option></select>
+            <select id="recap-status"><option value="">Semua status</option><option value="occupied">Occupied</option><option value="empty">Empty</option><option value="lost">N/A</option></select>
+            <select id="recap-anomaly"><option value="">Semua kondisi</option><option value="any">Ada anomali/gangguan</option><option value="waste">Pemborosan</option><option value="offschedule">Penggunaan ruangan di luar jadwal</option><option value="disruption">Tidak terdeteksi</option></select>
+          </div>
+          <p class="legend" id="recap-count"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Waktu</th><th>Ruangan</th><th>Kejadian</th><th>Status</th><th>Kegiatan</th><th>Lampu</th><th>AC</th><th>Sensor</th><th>Anomali</th></tr></thead>
+              <tbody id="recap-body"></tbody>
+              <tbody id="recap-more" hidden></tbody>
+            </table>
+          </div>
+          <button type="button" class="btn recap-more-btn" id="recap-more-btn" data-action="recap-more" aria-expanded="false" hidden></button>
+        </section>
+
+        <!-- Halaman 4: Energi dan Laporan -->
+        <section class="tab" id="tab-energy">
+          <div class="grid-2">
+            <div>
+              <h3>Beban energi gedung per jam hari ini</h3>
+              <div class="bars" id="chart-hourly"></div>
+              <div class="legend"><b class="dot-white"></b>Beban energi<b class="dot-red"></b>Beban energi tertinggi</div>
+            </div>
+            <div>
+              <h3>Konsumsi energi per kategori per hari ini</h3>
+              <div id="chart-category"></div>
+              <div class="legend"><b class="dot-lamp"></b>Lampu<b class="dot-ac"></b>AC</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h3>Penggunaan energi gedung selama 7 hari</h3>
+              <div id="chart-weekly"></div>
+              <div id="saving-summary"></div>
+            </div>
+            <div class="col-fill">
+              <h3>10 ruangan dengan konsumsi energi tertinggi per hari ini</h3>
+              <div id="top-rooms" class="top-rooms"></div>
+              <div class="legend"><b class="dot-lamp"></b>Lampu<b class="dot-ac"></b>AC</div>
+            </div>
+          </div>
+          <div class="pie-grid pie-grid-3">
+            <div class="pie-card pie-waste-card">
+              <h3>10 ruangan dengan pemborosan tertinggi</h3>
+              <div id="pie-waste"></div>
+            </div>
+            <div class="pie-card pie-off-card">
+              <h3>10 penggunaan energi pada ruangan di luar jadwal</h3>
+              <div id="pie-off"></div>
+            </div>
+            <div class="auto-card">
+              <h3>Penanganan pemborosan oleh sistem</h3>
+              <div class="auto-box" id="auto-handled"></div>
+            </div>
+          </div>
+          <h3>Rincian energi setiap ruangan per hari ini</h3>
+          <div class="filters">
+            <select id="energy-sort" aria-label="Urutkan rincian energi">
+              <option value="order">Urutan ruangan</option>
+              <option value="total">Total kWh: tertinggi → terendah</option>
+              <option value="totalAsc">Total kWh: terendah → tertinggi</option>
+              <option value="lamp">Lampu: tertinggi</option>
+              <option value="ac">AC: tertinggi</option>
+              <option value="off">Di luar jadwal: tertinggi</option>
+              <option value="waste">Pemborosan: tertinggi</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Ruangan</th><th>Tipe</th><th>Lampu</th><th>AC</th><th class="th-kwh">Penggunaan kWh sesuai jadwal</th><th class="th-kwh">Penggunaan kWh di luar jadwal</th><th class="th-kwh">Pemborosan kWh</th><th>Total kWh</th></tr></thead>
+              <tbody id="energy-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Halaman 5: Pengaturan -->
+        <section class="tab" id="tab-settings">
+          <div class="grid-2 settings-grid">
+            <div>
+              <div class="row"><span>Interval sebelum sistem mematikan Lampu dan AC secara otomatis</span><b id="idle-value"></b></div>
+              <input type="range" id="idle-slider" step="1" class="slider">
+              <div id="idle-hint" class="legend"></div>
+              <div class="row row-interval"><div class="row-label"><span>Interval pencatatan rekap monitoring</span><div class="legend">Seberapa sering sistem menyimpan data monitoring ke dalam rekapitulasi monitoring</div></div>
+                <select id="recap-interval"><option value="1">1 menit</option><option value="5">5 menit</option><option value="15">15 menit</option></select>
+              </div>
+              <div class="row row-purge">
+                <div class="row-label"><span>Database nomor WhatsApp</span><div class="legend">Nomor penerima notifikasi anomali melalui WhatsApp dan isi pesannya.</div></div>
+                <button class="btn" type="button" id="btn-wa-db">Database nomor WhatsApp</button>
+              </div>
+              <div class="row row-purge">
+                <div class="row-label"><span>Hapus rekapitulasi monitoring</span><div class="legend">Menghapus seluruh data rekapitulasi monitoring secara permanen.</div></div>
+                <button class="btn danger" type="button" data-action="purge-start" data-kind="recap">Hapus rekapitulasi monitoring</button>
+              </div>
+              <div class="row row-purge">
+                <div class="row-label"><span>Hapus riwayat</span><div class="legend">Menghapus seluruh log riwayat kejadian realtime secara permanen.</div></div>
+                <button class="btn danger" type="button" data-action="purge-start" data-kind="history">Hapus riwayat</button>
+              </div>
+              <div class="row row-purge">
+                <div class="row-label"><span>Hapus rekapitulasi energi</span><div class="legend">Menghapus seluruh data rekapitulasi energi secara permanen.</div></div>
+                <button class="btn danger" type="button" data-action="purge-start" data-kind="energy">Hapus rekapitulasi energi</button>
+              </div>
+              <div class="settings-actions">
+                <button class="btn" id="btn-edit-rooms" type="button" data-action="edit-rooms">Edit ruangan</button>
+                <button class="btn" id="btn-edit-schedule-db" type="button">Edit database jadwal</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== DASHBOARD PIMPINAN (hanya lihat data; diisi leader.js) ========== -->
+<div class="app" id="app-leader" hidden>
+  <aside class="sidebar">
+    <div class="logo"><button class="logo-btn" type="button" data-action="logo-view" aria-label="Lihat logo SERA"><img class="logo-img" src="logo-sera.png" alt="Logo SERA"></button><button class="logo-text" type="button" data-action="l-go" data-ltab="monitor" aria-label="Kembali ke halaman Monitoring">SERA</button></div>
+    <nav class="nav-list" id="l-nav"></nav>
+    <nav><button class="nav-item" data-action="logout"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Keluar</button></nav>
+  </aside>
+  <div class="nav-scrim" data-action="nav-close" aria-hidden="true"></div>
+  <div class="main">
+    <header class="topbar"><button class="menu-btn" type="button" data-action="nav-toggle" aria-label="Buka menu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1>Smart Energy Regulation &amp; Automation</h1><div class="user-info"><strong>PIMPINAN</strong></div></header>
+    <div class="content">
+
+      <!-- Halaman Pimpinan 1: Monitoring (kondisi ruangan saat ini, hanya lihat) -->
+      <section class="l-page" id="l-page-monitor">
+        <!-- Overview Pimpinan: desain & logika sama dengan Overview Admin, tanpa dropdown "Lihat ruangan" -->
+        <h2>Overview</h2>
+        <div id="l-kpi" class="overview l-overview"></div>
+        <h2>Status Ruangan</h2>
+        <div class="panel">
+          <div class="recap-box">
+            <div>
+              <h3>Rekapitulasi monitoring</h3>
+              <p class="legend" id="l-recap-info"></p>
+            </div>
+            <div class="recap-actions">
+            <div class="dl-dd" id="l-dl-dd" data-recap>
+              <button class="btn dl-btn" data-action="dl-toggle" aria-haspopup="true">Unduh rekapitulasi monitoring <span class="ov-caret">▾</span></button>
+              <div class="dl-menu">
+                <div class="dl-pane-format">
+                  <div class="dl-hint">1 · Pilih format file · kertas A4</div>
+                  <button data-action="dl-format" data-format="csv">.csv <small>Data mentah</small></button>
+                  <button data-action="dl-format" data-format="xlsx">.xlsx <small>Tabel, kertas A4</small></button>
+                  <button data-action="dl-format" data-format="pdf">.pdf <small>Siap cetak, A4</small></button>
+                </div>
+                <div class="dl-pane-period" hidden>
+                  <div class="dl-hint"><button class="dl-back" data-action="dl-back" aria-label="Kembali">‹ Ganti format</button> <b class="dl-format-label"></b></div>
+                  <div class="dl-hint">2 · Pilih rentang waktu</div>
+                  <button data-action="download" data-period="d1">1 hari <small data-gran></small></button>
+                  <button data-action="download" data-period="d3">3 hari <small data-gran></small></button>
+                  <button data-action="download" data-period="d5">5 hari <small data-gran></small></button>
+                  <button data-action="download" data-period="d7">7 hari <small data-gran></small></button>
+                  <button data-action="download" data-period="m1">1 bulan <small data-gran></small></button>
+                  <button data-action="download" data-period="m3">3 bulan <small data-gran></small></button>
+                  <button data-action="download" data-period="m6">6 bulan <small data-gran></small></button>
+                  <button data-action="download" data-period="y1">1 tahun <small data-gran></small></button>
+                  <button data-action="download" data-period="ly">Tahun lalu <small data-gran></small></button>
+                </div>
+              </div>
+            </div>
+            </div>
+          </div>
+          <div class="chart-head l-mon-head">
+            <h3>Kondisi tiap ruangan <span class="live-badge"><i></i> Realtime</span></h3>
+            <select id="lm-filter" aria-label="Saring ruangan">
+              <option value="">Semua ruangan</option>
+              <option value="occupied">Occupied</option>
+              <option value="empty">Empty</option>
+              <option value="lost">N/A</option>
+              <option value="alert">Ada anomali/gangguan</option>
+              <option value="on">Perangkat menyala</option>
+            </select>
+          </div>
+          <p class="legend" id="lm-count"></p>
+          <div class="table-wrap">
+            <table class="l-mon-table">
+              <thead><tr><th>Ruangan</th><th>Lantai</th><th>Status</th><th>Kegiatan</th><th>Lampu</th><th>AC</th><th>Anomali</th></tr></thead>
+              <tbody id="lm-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="note">Halaman ini hanya untuk melihat kondisi ruangan. Kontrol lampu &amp; AC dilakukan oleh Admin Sistem.</p>
+      </section>
+
+      <!-- Halaman Pimpinan 2: Energi -->
+      <section class="l-page" id="l-page-energy" hidden>
+      <div class="page-head"><h2>Energi dan Laporan</h2><div class="dl-dd energy-dl" id="l-energy-dl">
+        <button class="btn small energy-dl-btn" type="button" data-action="edl-toggle" aria-haspopup="true">Unduh rekapitulasi energi <span class="ov-caret">▾</span></button>
+        <div class="dl-menu">
+          <div class="dl-pane-format">
+            <div class="dl-hint">1 · Pilih format file · kertas A4</div>
+            <button data-action="edl-format" data-format="csv">.csv <small>Data mentah</small></button>
+            <button data-action="edl-format" data-format="xlsx">.xlsx <small>Grafik &amp; tabel, A4</small></button>
+            <button data-action="edl-format" data-format="pdf">.pdf <small>Siap cetak, A4</small></button>
+          </div>
+          <div class="dl-pane-period" hidden>
+            <div class="dl-hint"><button class="dl-back" data-action="edl-back" aria-label="Kembali">‹ Ganti format</button> <b class="dl-format-label"></b></div>
+            <div class="dl-hint">2 · Pilih data</div>
+            <button data-action="edl-download" data-year="this">Tahun ini <small data-yr="0"></small></button>
+            <button data-action="edl-download" data-year="last">Tahun lalu <small data-yr="1"></small></button>
+          </div>
+        </div>
+      </div><span class="energy-date" id="l-energy-date"></span></div>
+      <div class="panel l-trend-panel">
+        <div class="chart-head l-trend-head">
+          <h3 id="l-trend-title">Penggunaan energi gedung selama 1 bulan</h3>
+          <select id="l-trend-range" aria-label="Rentang waktu grafik">
+            <option value="1">1 bulan</option>
+            <option value="3">3 bulan</option>
+            <option value="6">6 bulan</option>
+            <option value="12">12 bulan</option>
+          </select>
+        </div>
+        <p class="l-trend-sub" id="l-trend-sub"></p>
+        <div class="l-trend-stats" id="l-trend-stats"></div>
+        <div class="l-trend-chart" id="l-trend-chart"></div>
+      </div>
+      <div class="panel l-energy-panel">
+          <div class="grid-2">
+            <div>
+              <h3>Beban energi gedung per jam hari ini</h3>
+              <div class="bars" id="l-chart-hourly"></div>
+              <div class="legend"><b class="dot-white"></b>Beban energi<b class="dot-red"></b>Beban energi tertinggi</div>
+            </div>
+            <div>
+              <h3>Konsumsi energi per kategori per hari ini</h3>
+              <div id="l-chart-category"></div>
+              <div class="legend"><b class="dot-lamp"></b>Lampu<b class="dot-ac"></b>AC</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h3>Penggunaan energi gedung selama 7 hari</h3>
+              <div id="l-chart-weekly"></div>
+              <div id="l-saving-summary"></div>
+            </div>
+            <div class="col-fill">
+              <h3>10 ruangan dengan konsumsi energi tertinggi per hari ini</h3>
+              <div id="l-top-rooms" class="top-rooms"></div>
+              <div class="legend"><b class="dot-lamp"></b>Lampu<b class="dot-ac"></b>AC</div>
+            </div>
+          </div>
+          <div class="pie-grid pie-grid-3">
+            <div class="pie-card pie-waste-card">
+              <h3>10 ruangan dengan pemborosan tertinggi</h3>
+              <div id="l-pie-waste"></div>
+            </div>
+            <div class="pie-card pie-off-card">
+              <h3>10 penggunaan energi pada ruangan di luar jadwal</h3>
+              <div id="l-pie-off"></div>
+            </div>
+            <div class="auto-card">
+              <h3>Penanganan pemborosan oleh sistem</h3>
+              <div class="auto-box" id="l-auto-handled"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Halaman Pimpinan 3: pemantauan nomor WhatsApp (hanya lihat, leader.js) -->
+      <section class="l-page" id="l-page-user" hidden>
+        <h2>Nomor WhatsApp penerima notifikasi</h2>
+        <div class="panel l-user-panel">
+          <p class="legend" id="l-wa-count"></p>
+          <div class="wa-list" id="l-wa-list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ========== POP-UP DETAIL RUANGAN (diisi renderModal) ========== -->
+<div class="modal-overlay" id="modal"><div class="modal" id="modal-box"></div></div>
+
+<!-- ========== POP-UP EDIT RUANGAN (daftar → detail/tambah → terminal; diisi script.js bagian 8b) ========== -->
+<div class="modal-overlay layer-2" id="modal-rooms"><div class="modal" id="modal-rooms-box"></div></div>
+<div class="modal-overlay layer-4" id="modal-room-confirm"><div class="modal modal-narrow er-ask">
+  <h3>Apakah anda yakin dengan nama ruangan dan lantai ini?</h3>
+  <p>Anda tidak akan bisa merubah kode ruangan setelah memasukan nama ruangan dan nomor lantai untuk pertama kalinya</p>
+  <div class="modal-actions"><button class="btn primary" data-action="er-confirm-yes">Ya, tambah ruangan</button><button class="btn" data-action="er-confirm-no">Periksa lagi</button></div>
+</div></div>
+<div class="modal-overlay layer-3" id="modal-room-edit"><div class="modal modal-narrow" id="modal-room-edit-box"></div></div>
+<div class="modal-overlay layer-4" id="modal-term"><div class="modal modal-term" id="modal-term-box"></div></div>
+
+<!-- Pop-up database jadwal: daftar (layer 2) → form tambah/ubah (layer 3) → konfirmasi (layer 4); diisi jadwal-editor.js -->
+<!-- Pop-up akun Admin (klik tulisan ADMIN); diisi account.js -->
+<div class="modal-overlay layer-2" id="modal-acc-edit"><div class="modal modal-narrow" id="modal-acc-edit-box"></div></div>
+<div class="modal-overlay layer-2" id="modal-sched"><div class="modal modal-sched" id="modal-sched-box"></div></div>
+<div class="modal-overlay layer-3" id="modal-sched-edit"><div class="modal modal-sched-form" id="modal-sched-edit-box"></div></div>
+<div class="modal-overlay layer-3" id="modal-sched-import"><div class="modal modal-sched-form" id="modal-sched-import-box"></div></div>
+<div class="modal-overlay layer-4" id="modal-sched-confirm"><div class="modal modal-narrow er-ask" id="modal-sched-confirm-box"></div></div>
+
+<!-- Pop-up hapus rekapitulasi monitoring / riwayat / rekapitulasi energi: langkah 1 peringatan, langkah 2 kode verifikasi (diisi script.js) -->
+<!-- Database nomor WhatsApp (whatsapp.js) -->
+<div class="modal-overlay layer-2" id="modal-wa"><div class="modal modal-sched" id="modal-wa-box"></div></div>
+<div class="modal-overlay layer-3" id="modal-wa-edit"><div class="modal modal-sched-form" id="modal-wa-edit-box"></div></div>
+<div class="modal-overlay layer-3" id="modal-wa-msg"><div class="modal modal-sched" id="modal-wa-msg-box"></div></div>
+<div class="modal-overlay layer-4" id="modal-wa-confirm"><div class="modal modal-narrow er-ask" id="modal-wa-confirm-box"></div></div>
+<div class="modal-overlay layer-4" id="modal-purge"><div class="modal modal-narrow er-ask" id="modal-purge-box"></div></div>
+
+<!-- Pop-up logo: hanya gambar logo (klik di mana saja / Esc untuk menutup) -->
+<div class="modal-overlay layer-4 logo-pop" id="modal-logo" role="dialog" aria-label="Logo SERA"><img class="logo-pop-img" src="logo-sera.png" alt="Logo SERA"></div>
+
+<!-- Pesan singkat (toast) -->
+<div id="toast"></div>
+
+<!-- File dashboard dimuat auth.js setelah login -->
+<script src="auth.js"></script>
+</body>
+</html>
